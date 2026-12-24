@@ -8,88 +8,36 @@
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f5f5f7;
-      --bg-glow-1: rgba(0, 122, 255, 0.10);
-      --bg-glow-2: rgba(175, 82, 222, 0.08);
-      --surface: rgba(255, 255, 255, 0.78);
-      --surface-strong: rgba(255, 255, 255, 0.92);
-      --surface-subtle: rgba(120, 120, 128, 0.08);
-      --border: rgba(0, 0, 0, 0.09);
-      --border-strong: rgba(0, 0, 0, 0.14);
-      --text: #1d1d1f;
-      --text-secondary: #515154;
-      --text-tertiary: #86868b;
-      --accent: #0071e3;
-      --accent-soft: rgba(0, 113, 227, 0.12);
-      --green: #248a3d;
-      --green-soft: rgba(52, 199, 89, 0.14);
-      --purple: #8944ab;
-      --purple-soft: rgba(175, 82, 222, 0.13);
-      --orange: #c93400;
-      --orange-soft: rgba(255, 149, 0, 0.15);
-      --kbd-bg: #ffffff;
-      --kbd-border: rgba(0, 0, 0, 0.16);
-      --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.09);
-      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --bg: light-dark(#f5f5f7, #0c0c0e);
+      --bg-glow-1: light-dark(rgba(0, 122, 255, 0.10), rgba(10, 132, 255, 0.18));
+      --bg-glow-2: light-dark(rgba(175, 82, 222, 0.08), rgba(191, 90, 242, 0.14));
+      --surface: light-dark(rgba(255, 255, 255, 0.78), rgba(28, 28, 32, 0.72));
+      --surface-strong: light-dark(rgba(255, 255, 255, 0.92), rgba(36, 36, 40, 0.90));
+      --surface-subtle: light-dark(rgba(120, 120, 128, 0.08), rgba(255, 255, 255, 0.07));
+      --border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.10));
+      --border-strong: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.18));
+      --text: light-dark(#1d1d1f, #f5f5f7);
+      --text-secondary: light-dark(#515154, #a1a1a6);
+      --text-tertiary: light-dark(#86868b, #6e6e73);
+      --accent: light-dark(#0071e3, #0a84ff);
+      --accent-soft: light-dark(rgba(0, 113, 227, 0.12), rgba(10, 132, 255, 0.20));
+      --green: light-dark(#248a3d, #30d158);
+      --green-soft: light-dark(rgba(52, 199, 89, 0.14), rgba(48, 209, 88, 0.18));
+      --purple: light-dark(#8944ab, #bf5af2);
+      --purple-soft: light-dark(rgba(175, 82, 222, 0.13), rgba(191, 90, 242, 0.18));
+      --orange: light-dark(#c93400, #ff9f0a);
+      --orange-soft: light-dark(rgba(255, 149, 0, 0.15), rgba(255, 159, 10, 0.18));
+      --kbd-bg: light-dark(#ffffff, rgba(255, 255, 255, 0.10));
+      --kbd-border: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18));
+      --kbd-shadow: 0 1px 0 light-dark(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.45));
+      --shadow-card: light-dark(
+        0 10px 30px rgba(0, 0, 0, 0.05),
+        0 14px 36px rgba(0, 0, 0, 0.35)
+      );
       --radius-lg: 20px;
       --radius-md: 14px;
-      --radius-sm: 8px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
       --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0c0c0e;
-        --bg-glow-1: rgba(10, 132, 255, 0.18);
-        --bg-glow-2: rgba(191, 90, 242, 0.14);
-        --surface: rgba(28, 28, 32, 0.72);
-        --surface-strong: rgba(36, 36, 40, 0.90);
-        --surface-subtle: rgba(255, 255, 255, 0.07);
-        --border: rgba(255, 255, 255, 0.10);
-        --border-strong: rgba(255, 255, 255, 0.18);
-        --text: #f5f5f7;
-        --text-secondary: #a1a1a6;
-        --text-tertiary: #6e6e73;
-        --accent: #0a84ff;
-        --accent-soft: rgba(10, 132, 255, 0.20);
-        --green: #30d158;
-        --green-soft: rgba(48, 209, 88, 0.18);
-        --purple: #bf5af2;
-        --purple-soft: rgba(191, 90, 242, 0.18);
-        --orange: #ff9f0a;
-        --orange-soft: rgba(255, 159, 10, 0.18);
-        --kbd-bg: rgba(255, 255, 255, 0.10);
-        --kbd-border: rgba(255, 255, 255, 0.18);
-        --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-        --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0c0c0e;
-      --bg-glow-1: rgba(10, 132, 255, 0.18);
-      --bg-glow-2: rgba(191, 90, 242, 0.14);
-      --surface: rgba(28, 28, 32, 0.72);
-      --surface-strong: rgba(36, 36, 40, 0.90);
-      --surface-subtle: rgba(255, 255, 255, 0.07);
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --text: #f5f5f7;
-      --text-secondary: #a1a1a6;
-      --text-tertiary: #6e6e73;
-      --accent: #0a84ff;
-      --accent-soft: rgba(10, 132, 255, 0.20);
-      --green: #30d158;
-      --green-soft: rgba(48, 209, 88, 0.18);
-      --purple: #bf5af2;
-      --purple-soft: rgba(191, 90, 242, 0.18);
-      --orange: #ff9f0a;
-      --orange-soft: rgba(255, 159, 10, 0.18);
-      --kbd-bg: rgba(255, 255, 255, 0.10);
-      --kbd-border: rgba(255, 255, 255, 0.18);
-      --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -959,6 +907,7 @@
       const root = document.documentElement;
       const langBtn = document.getElementById("langBtn");
       const themeBtn = document.getElementById("themeBtn");
+      const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
 
       const SUPPORTED = [
         { code: "en", title: "Clipwall — User Guide", nextLabel: "中文" },
@@ -966,12 +915,10 @@
       ];
 
       const resolveLang = (raw) => {
-        if (!raw) return SUPPORTED[0];
-        const tag = raw.trim().replace(/_/g, "-").toLowerCase();
-        const exact = SUPPORTED.find((l) => l.code.toLowerCase() === tag);
-        if (exact) return exact;
-        const base = tag.split("-")[0];
-        return SUPPORTED.find((l) => l.code.toLowerCase().split("-")[0] === base) || SUPPORTED[0];
+        const tag = (raw || "").trim().replace(/_/g, "-").toLowerCase();
+        return SUPPORTED.find((l) => l.code.toLowerCase() === tag)
+          || SUPPORTED.find((l) => l.code.toLowerCase().split("-")[0] === tag.split("-")[0])
+          || SUPPORTED[0];
       };
 
       const setLang = (raw) => {
@@ -979,28 +926,24 @@
         root.lang = matched.code;
         document.title = matched.title;
         langBtn.textContent = matched.nextLabel;
-        try { localStorage.setItem("clipwall-guide-lang", matched.code); } catch {}
+        store("clipwall-guide-lang", matched.code);
       };
 
-      const urlLang = new URLSearchParams(location.search).get("lang");
-      const savedLang = (() => { try { return localStorage.getItem("clipwall-guide-lang"); } catch { return null; } })();
-      setLang(urlLang || savedLang || navigator.language);
-
+      setLang(new URLSearchParams(location.search).get("lang") || store("clipwall-guide-lang") || navigator.language);
       langBtn.addEventListener("click", () => {
         const idx = SUPPORTED.findIndex((l) => l.code === root.lang);
         setLang(SUPPORTED[(idx + 1) % SUPPORTED.length].code);
       });
 
-      const savedTheme = (() => { try { return localStorage.getItem("clipwall-guide-theme"); } catch { return null; } })();
-      if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
-
+      const savedTheme = store("clipwall-guide-theme");
+      if (savedTheme === "light" || savedTheme === "dark") root.style.colorScheme = savedTheme;
       themeBtn.addEventListener("click", () => {
-        const darkNow = root.dataset.theme
-          ? root.dataset.theme === "dark"
-          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const darkNow = root.style.colorScheme
+          ? root.style.colorScheme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
         const next = darkNow ? "light" : "dark";
-        root.dataset.theme = next;
-        try { localStorage.setItem("clipwall-guide-theme", next); } catch {}
+        root.style.colorScheme = next;
+        store("clipwall-guide-theme", next);
       });
     })();
   </script>
