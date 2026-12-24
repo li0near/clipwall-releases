@@ -968,8 +968,9 @@
         try { localStorage.setItem("clipwall-guide-lang", root.lang); } catch {}
       };
 
+      const urlLang = new URLSearchParams(location.search).get("lang");
       const savedLang = (() => { try { return localStorage.getItem("clipwall-guide-lang"); } catch { return null; } })();
-      setLang(savedLang || navigator.language || "en");
+      setLang(urlLang || savedLang || navigator.language || "en");
 
       langBtn.addEventListener("click", () => {
         setLang(root.lang === "zh-Hans" ? "en" : "zh-Hans");
