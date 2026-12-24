@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clipwall — User Guide</title>
+  <meta name="description" content="Clipwall for macOS: Spotlight-style clipboard history wall, search filters, in-place preview, Paste Queue, floating pins, and drag actions." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --bg-glow-1: rgba(0, 122, 255, 0.10);
+      --bg-glow-2: rgba(175, 82, 222, 0.08);
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --surface-subtle: rgba(120, 120, 128, 0.08);
+      --border: rgba(0, 0, 0, 0.09);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --text: #1d1d1f;
+      --text-secondary: #515154;
+      --text-tertiary: #86868b;
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.12);
+      --green: #248a3d;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --purple: #8944ab;
+      --purple-soft: rgba(175, 82, 222, 0.13);
+      --orange: #c93400;
+      --orange-soft: rgba(255, 149, 0, 0.15);
+      --kbd-bg: #ffffff;
+      --kbd-border: rgba(0, 0, 0, 0.16);
+      --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.09);
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c0c0e;
+        --bg-glow-1: rgba(10, 132, 255, 0.18);
+        --bg-glow-2: rgba(191, 90, 242, 0.14);
+        --surface: rgba(28, 28, 32, 0.72);
+        --surface-strong: rgba(36, 36, 40, 0.90);
+        --surface-subtle: rgba(255, 255, 255, 0.07);
+        --border: rgba(255, 255, 255, 0.10);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --text: #f5f5f7;
+        --text-secondary: #a1a1a6;
+        --text-tertiary: #6e6e73;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.20);
+        --green: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.18);
+        --purple: #bf5af2;
+        --purple-soft: rgba(191, 90, 242, 0.18);
+        --orange: #ff9f0a;
+        --orange-soft: rgba(255, 159, 10, 0.18);
+        --kbd-bg: rgba(255, 255, 255, 0.10);
+        --kbd-border: rgba(255, 255, 255, 0.18);
+        --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+        --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c0c0e;
+      --bg-glow-1: rgba(10, 132, 255, 0.18);
+      --bg-glow-2: rgba(191, 90, 242, 0.14);
+      --surface: rgba(28, 28, 32, 0.72);
+      --surface-strong: rgba(36, 36, 40, 0.90);
+      --surface-subtle: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.20);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --purple: #bf5af2;
+      --purple-soft: rgba(191, 90, 242, 0.18);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.18);
+      --kbd-bg: rgba(255, 255, 255, 0.10);
+      --kbd-border: rgba(255, 255, 255, 0.18);
+      --kbd-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 520px at 12% -6%, var(--bg-glow-1), transparent 65%),
+        radial-gradient(840px 500px at 88% 4%, var(--bg-glow-2), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+      padding-bottom: 84px;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 650;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #2d9cff, #0066d6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 113, 227, 0.35);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-pills::-webkit-scrollbar { display: none; }
+
+    .nav-pills a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-pills a:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font: 500 12.5px/1 var(--font-sans);
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+    .pill-btn:active { transform: scale(0.97); }
+
+    /* Main Container */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 56px 0 36px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 28px;
+      color: var(--text-secondary);
+      font-size: 17px;
+    }
+
+    /* 3-Step Quick Start Strip */
+    .quickstart {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .step {
+      background: var(--surface);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: left;
+      box-shadow: var(--shadow-card);
+    }
+
+    .step-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Section Headings */
+    section {
+      margin-top: 44px;
+      scroll-margin-top: 72px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head span {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* Grid & Glass Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card h3 {
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .card-lead {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Control Rows (mirrors macOS Settings Grouped Form) */
+    .rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .row:first-child { border-top: none; padding-top: 4px; }
+    .row:last-child { padding-bottom: 2px; }
+
+    .row-text {
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .row-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .row-sub em {
+      font-style: italic;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    /* Tactile Keycaps & Gesture Badges */
+    .keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      font-family: var(--font-rounded);
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text);
+      background: var(--kbd-bg);
+      border: 1px solid var(--kbd-border);
+      border-radius: 6px;
+      box-shadow: var(--kbd-shadow);
+      white-space: nowrap;
+    }
+
+    .gesture {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sep {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      padding: 0 2px;
+    }
+
+    /* Search Bar Visual Mock */
+    .search-mock {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .search-chip {
+      background: var(--surface-subtle);
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .search-query {
+      color: var(--text-secondary);
+    }
+
+    /* Callout Notes */
+    .note {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Tags / Badges */
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-blue { color: var(--accent); background: var(--accent-soft); }
+    .tag-green { color: var(--green); background: var(--green-soft); }
+    .tag-purple { color: var(--purple); background: var(--purple-soft); }
+    .tag-orange { color: var(--orange); background: var(--orange-soft); }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .bullet-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.75;
+    }
+
+    .bullet-list strong { color: var(--text); font-weight: 600; }
+
+    /* Footer */
+    footer {
+      max-width: 1060px;
+      margin: 52px auto 0;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    /* Language visibility */
+    html[lang="en"] [data-lang="zh"] { display: none !important; }
+    html[lang="zh-Hans"] [data-lang="en"] { display: none !important; }
+
+    @media (max-width: 820px) {
+      .quickstart, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .nav-pills { display: none; }
+      .hero { padding-top: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon" aria-hidden="true">C</span>
+        <span>Clipwall</span>
+      </a>
+
+      <nav class="nav-pills" aria-label="Sections">
+        <a href="#wall"><span data-lang="en">Wall &amp; Paste</span><span data-lang="zh">剪切墙与粘贴</span></a>
+        <a href="#search"><span data-lang="en">Search &amp; Filters</span><span data-lang="zh">搜索与筛选</span></a>
+        <a href="#preview"><span data-lang="en">Preview &amp; Select</span><span data-lang="zh">预览与多选</span></a>
+        <a href="#queue"><span data-lang="en">Paste Queue</span><span data-lang="zh">粘贴队列</span></a>
+        <a href="#pins"><span data-lang="en">Pins &amp; Drag</span><span data-lang="zh">悬浮便签与拖放</span></a>
+        <a href="#privacy"><span data-lang="en">Privacy &amp; More</span><span data-lang="zh">隐私与更多</span></a>
+      </nav>
+
+      <div class="controls">
+        <button class="pill-btn" id="langBtn" type="button">中文</button>
+        <button class="pill-btn" id="themeBtn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span data-lang="en">macOS 27+ · Local-First Clipboard Workspace</span>
+        <span data-lang="zh">macOS 27+ · 本地优先剪贴板工作区</span>
+      </div>
+      <h1>
+        <span data-lang="en">Clipwall User Guide</span>
+        <span data-lang="zh">Clipwall 使用指南</span>
+      </h1>
+      <p>
+        <span data-lang="en">Everything you copy—organized in a Spotlight-style masonry wall, ready to filter, preview, queue, pin, merge, or drop anywhere.</span>
+        <span data-lang="zh">随时随地召唤瀑布流剪贴板墙——快速筛选、原位预览、顺序排队、悬浮便签、合并拼接，一气呵成。</span>
+      </p>
+
+      <div class="quickstart">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-title">
+            <span data-lang="en">Copy Anything</span>
+            <span data-lang="zh">照常拷贝</span>
+          </div>
+          <div class="step-desc">
+            <span data-lang="en">Text, rich text, links, images (with on-device OCR), files, and colors are captured automatically.</span>
+            <span data-lang="zh">自动记录文本、富文本、链接、图片（含端侧 OCR）、文件与颜色。</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-title">
+            <span data-lang="en">Summon</span>
+            <span data-lang="zh">唤出剪切墙</span>
+            <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd>
+          </div>
+          <div class="step-desc">
+            <span data-lang="en">Opens on the display under your pointer without stealing your prior app's context.</span>
+            <span data-lang="zh">在鼠标所在屏幕居中显示，不打断当前工作流。</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-title">
+            <span data-lang="en">Paste</span>
+            <span data-lang="zh">一键粘贴</span>
+            <kbd>↩</kbd>
+          </div>
+          <div class="step-desc">
+            <span data-lang="en">Press Return or double-click to paste verbatim—or hold <kbd>⇧</kbd> for plain text.</span>
+            <span data-lang="zh">按回车或双击原样粘贴；配合 <kbd>⇧</kbd> 粘贴纯文本。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wall & Paste -->
+    <section id="wall">
+      <div class="section-head">
+        <h2>
+          <span data-lang="en">Wall &amp; Paste</span>
+          <span data-lang="zh">剪切墙与粘贴</span>
+        </h2>
+        <span>
+          <span data-lang="en">Defaults · Customize in Settings → Shortcuts</span>
+          <span data-lang="zh">默认快捷键 · 可在「设置 → 快捷键」自定义</span>
+        </span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-lang="en">Navigation</span><span data-lang="zh">导航</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Open, move, capture, and dismiss without lifting your hands.</span>
+            <span data-lang="zh">纯键盘流畅操作，无需离开主键盘区。</span>
+          </p>
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Show or hide Clipwall</span><span data-lang="zh">显示或隐藏 Clipwall</span></div></div>
+              <div class="keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Capture screenshot</span><span data-lang="zh">截取屏幕</span></div></div>
+              <div class="keys"><kbd>⌃</kbd><kbd>⌘</kbd><kbd>A</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Move between clips</span><span data-lang="zh">在剪切内容间移动</span></div></div>
+              <div class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Go back or close</span><span data-lang="zh">返回或关闭</span></div></div>
+              <div class="keys"><kbd>Esc</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Open Settings / Help</span><span data-lang="zh">打开设置 / 帮助</span></div></div>
+              <div class="keys"><kbd>⌘</kbd><kbd>,</kbd></div>
+            </div>
+          </div>
+          <div class="note">
+            <span data-lang="en">Tip: Clicking away dismisses the wall, while <strong>Settings</strong> stays open so you can compare Shortcuts, Help, or macOS System Settings side by side.</span>
+            <span data-lang="zh">提示：点击外部会自动收起剪切墙；但在<strong>设置</strong>界面中点击外部不会关闭窗口，方便对照查看帮助或调整系统权限。</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span data-lang="en">Paste &amp; Quick Paste</span><span data-lang="zh">粘贴与快速粘贴</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Byte-faithful paste preserves rich formatting; plain paste strips it (or uses image OCR).</span>
+            <span data-lang="zh">原样粘贴完整保留原始剪贴板数据；纯文本粘贴自动去除格式（图片使用 OCR 文本）。</span>
+          </p>
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Paste selected clip</span><span data-lang="zh">粘贴所选剪切内容</span></div></div>
+              <div class="keys"><kbd>↩</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><span class="gesture"><span data-lang="en">Double-click</span><span data-lang="zh">双击</span></span></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Paste as plain text</span><span data-lang="zh">粘贴为纯文本</span></div></div>
+              <div class="keys"><kbd>⇧</kbd><kbd>↩</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><kbd>⇧</kbd><span class="gesture"><span data-lang="en">Double-click</span><span data-lang="zh">双击</span></span></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Quick Paste</span><span data-lang="zh">快速粘贴</span></div>
+                <div class="row-sub"><span data-lang="en">Hold modifier to reveal badges</span><span data-lang="zh">按住修饰键显示角标编号</span></div>
+              </div>
+              <div class="keys"><kbd>⌘</kbd><kbd>1–9 · A–Z</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Quick Paste as plain text</span><span data-lang="zh">以纯文本快速粘贴</span></div></div>
+              <div class="keys"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>1–9 · A–Z</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Delete from History</span><span data-lang="zh">从历史记录删除</span></div>
+                <div class="row-sub"><span data-lang="en">Never deletes original files on disk</span><span data-lang="zh">不会删除磁盘上的原始文件</span></div>
+              </div>
+              <div class="keys"><kbd>⌫</kbd></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section id="search">
+      <div class="section-head">
+        <h2>
+          <span data-lang="en">Search &amp; Filters</span>
+          <span data-lang="zh">搜索与筛选</span>
+        </h2>
+        <span>
+          <span data-lang="en">Type anywhere in the wall</span>
+          <span data-lang="zh">在剪切墙中直接输入即可搜索</span>
+        </span>
+      </div>
+
+      <div class="card">
+        <div class="search-mock" aria-label="Example search query">
+          <span aria-hidden="true">⌕</span>
+          <span class="search-chip">t:im</span>
+          <span class="search-chip">from:"Google Chrome"</span>
+          <span class="search-chip">group:"My Group"</span>
+          <span class="search-query"><span data-lang="en">release notes</span><span data-lang="zh">发布说明</span></span>
+        </div>
+
+        <div class="rows">
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title"><span data-lang="en">Switch filter pill</span><span data-lang="zh">切换筛选标签</span></div>
+              <div class="row-sub"><span data-lang="en">⌘-click pills to combine multiple filters</span><span data-lang="zh">按住 ⌘ 点击标签可多选组合</span></div>
+            </div>
+            <div class="keys"><kbd>⇥</kbd><span class="sep">/</span><kbd>⇧</kbd><kbd>⇥</kbd></div>
+          </div>
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title"><span data-lang="en">Filter by type</span><span data-lang="zh">按类型筛选</span></div>
+              <div class="row-sub"><span data-lang="en">e.g.</span><span data-lang="zh">例如</span> <em>t:im</em>, <em>type:image</em>, <em>t:te</em>, <em>type:text</em></div>
+            </div>
+            <div class="keys"><kbd>t:</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><kbd>type:</kbd></div>
+          </div>
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title"><span data-lang="en">Filter by source app</span><span data-lang="zh">按来源应用筛选</span></div>
+              <div class="row-sub"><span data-lang="en">e.g.</span><span data-lang="zh">例如</span> <em>f:saf</em>, <em>from:safari</em>, <em>f:goo</em>, <em>from:"Google Chrome"</em></div>
+            </div>
+            <div class="keys"><kbd>f:</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><kbd>from:</kbd></div>
+          </div>
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title"><span data-lang="en">Filter by group</span><span data-lang="zh">按分组筛选</span></div>
+              <div class="row-sub"><span data-lang="en">e.g.</span><span data-lang="zh">例如</span> <em>g:wo</em>, <em>group:work</em>, <em>g:"my g"</em>, <em>group:"My Group"</em></div>
+            </div>
+            <div class="keys"><kbd>g:</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><kbd>group:</kbd></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <span data-lang="en">Filters activate when followed by a <strong>space</strong> and match by <strong>unambiguous prefix</strong> (English and Chinese type aliases supported). Wrap multi-word names in quotes. Unmatched or ambiguous terms stay normal text search.</span>
+          <span data-lang="zh">输入<strong>空格</strong>后筛选条件自动生效，支持<strong>唯一前缀匹配</strong>（类型支持中英文别名）；名称含空格时用双引号括起。未匹配或存在歧义的词条会自动作为普通文本搜索。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview & Selection + Paste Queue -->
+    <section id="preview">
+      <div class="section-head">
+        <h2>
+          <span data-lang="en">Preview, Selection &amp; Paste Queue</span>
+          <span data-lang="zh">预览、多选与粘贴队列</span>
+        </h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span data-lang="en">Preview &amp; Multi-Selection</span><span data-lang="zh">原位预览与多选</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Inspect full clips in place or act on batches at once.</span>
+            <span data-lang="zh">在面板内展开查看完整内容，或批量归类、排队与删除。</span>
+          </p>
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Open or close preview</span><span data-lang="zh">打开或关闭预览</span></div></div>
+              <div class="keys"><kbd>Space</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Previous or next clip</span><span data-lang="zh">上一条或下一条</span></div></div>
+              <div class="keys"><kbd>←</kbd><kbd>→</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Zoom preview</span><span data-lang="zh">缩放预览</span></div>
+                <div class="row-sub"><span data-lang="en">Images and text</span><span data-lang="zh">支持图片和文本</span></div>
+              </div>
+              <div class="keys"><kbd>⌘</kbd><kbd>+</kbd><span class="sep">/</span><kbd>⌘</kbd><kbd>-</kbd><span class="sep">/</span><kbd>⌘</kbd><kbd>0</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Select multiple clips</span><span data-lang="zh">多选剪切内容</span></div>
+                <div class="row-sub"><span data-lang="en">Drag empty space to marquee-select</span><span data-lang="zh">在空白处拖动可框选</span></div>
+              </div>
+              <div class="keys"><kbd>⌘</kbd><span class="gesture"><span data-lang="en">Click</span><span data-lang="zh">点按</span></span><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><span class="gesture"><span data-lang="en">Drag</span><span data-lang="zh">拖动</span></span></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Select range</span><span data-lang="zh">选择范围</span></div></div>
+              <div class="keys"><kbd>⇧</kbd><span class="gesture"><span data-lang="en">Click</span><span data-lang="zh">点按</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="queue">
+          <h3><span data-lang="en">Paste Queue</span><span data-lang="zh">粘贴队列</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Line up clips and paste them sequentially without reopening the wall.</span>
+            <span data-lang="zh">按顺序编排多条内容，无需反复唤出剪切墙即可逐条粘贴。</span>
+          </p>
+          <div class="rows">
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Show or hide queue</span><span data-lang="zh">显示或隐藏队列</span></div></div>
+              <div class="keys"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>Q</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Add clip to queue</span><span data-lang="zh">添加到队列</span></div></div>
+              <div class="keys"><kbd>⌥</kbd><kbd>↩</kbd><span class="sep"><span data-lang="en">or</span><span data-lang="zh">或</span></span><kbd>⌥</kbd><span class="gesture"><span data-lang="en">Click</span><span data-lang="zh">点按</span></span></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><div class="row-title"><span data-lang="en">Toggle queue pasting</span><span data-lang="zh">切换队列粘贴状态</span></div></div>
+              <div class="keys"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>P</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Paste next in queue</span><span data-lang="zh">粘贴队列下一项</span></div>
+                <div class="row-sub"><span data-lang="en">While activated</span><span data-lang="zh">队列激活时生效</span></div>
+              </div>
+              <div class="keys"><kbd>⌃</kbd><kbd>V</kbd></div>
+            </div>
+            <div class="row">
+              <div class="row-text">
+                <div class="row-title"><span data-lang="en">Paste next as plain text</span><span data-lang="zh">以纯文本粘贴下一项</span></div>
+                <div class="row-sub"><span data-lang="en">While activated</span><span data-lang="zh">队列激活时生效</span></div>
+              </div>
+              <div class="keys"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>V</kbd></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pins & Drag -->
+    <section id="pins">
+      <div class="section-head">
+        <h2>
+          <span data-lang="en">Floating Pins &amp; Drag Actions</span>
+          <span data-lang="zh">悬浮便签与拖放操作</span>
+        </h2>
+        <span>
+          <span data-lang="en">Dynamic modifiers mid-drag</span>
+          <span data-lang="zh">拖动过程中可随时按住或松开修饰键切换</span>
+        </span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag tag-blue"><span data-lang="en">Drag Outside</span><span data-lang="zh">拖出剪切墙</span></span>
+          <h3><span data-lang="en">Pin to Screen</span><span data-lang="zh">悬浮便签</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Keep references floating above your work without stealing focus.</span>
+            <span data-lang="zh">将内容钉在屏幕上方随时对照，绝不抢占当前应用焦点。</span>
+          </p>
+          <ul class="bullet-list">
+            <li><span data-lang="en"><strong>Drag &amp; drop outside</strong> the wall to pin (up to 9 at once from multi-selection).</span><span data-lang="zh"><strong>拖放到剪切墙外</strong>即可创建悬浮便签（多选支持一次悬浮最多 9 条）。</span></li>
+            <li><span data-lang="en"><strong>Click to focus</strong>, then drag its border to resize or press <kbd>Esc</kbd> / <kbd>⌘</kbd><kbd>W</kbd> to close.</span><span data-lang="zh"><strong>点按选中</strong>后，可拖动边框调整大小，或按 <kbd>Esc</kbd> / <kbd>⌘</kbd><kbd>W</kbd> 关闭。</span></li>
+            <li><span data-lang="en"><strong>Double-click</strong> a pin to paste straight into your active app.</span><span data-lang="zh"><strong>双击</strong>悬浮便签可直接粘贴到当前应用。</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-green"><span data-lang="en">Hold ⌥ Mid-Drag</span><span data-lang="zh">拖动时按住 ⌥</span></span>
+          <h3><span data-lang="en">Drop Into Another App</span><span data-lang="zh">拖放到其他应用</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Switch seamlessly between pinning and dropping into a target window.</span>
+            <span data-lang="zh">拖动过程中动态切换悬浮便签与跨应用拖放。</span>
+          </p>
+          <ul class="bullet-list">
+            <li><span data-lang="en"><strong>Hold <kbd>⌥</kbd></strong> while dragging to hide the wall and switch to a <strong>Copy</strong> pill.</span><span data-lang="zh">拖动时<strong>按住 <kbd>⌥</kbd></strong>，自动隐藏剪切墙并切换为<strong>拷贝</strong>模式，直接放入目标窗口。</span></li>
+            <li><span data-lang="en"><strong>Release <kbd>⌥</kbd></strong> anytime before dropping to switch back to a floating pin.</span><span data-lang="zh">松手前随时<strong>松开 <kbd>⌥</kbd></strong>，即可切回悬浮便签预览。</span></li>
+            <li><span data-lang="en">Works for text, rich text, links, and images.</span><span data-lang="zh">支持文本、富文本、链接与图片。</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-purple"><span data-lang="en">Drop Onto a Clip</span><span data-lang="zh">拖放到另一条内容</span></span>
+          <h3><span data-lang="en">Merge Text Clips</span><span data-lang="zh">合并文本内容</span></h3>
+          <p class="card-lead">
+            <span data-lang="en">Combine snippets into a new plain-text clip without altering originals.</span>
+            <span data-lang="zh">将多段文本合并为新的纯文本条目，原条目保持不变。</span>
+          </p>
+          <ul class="bullet-list">
+            <li><span data-lang="en"><strong>Plain drag</strong> onto another text clip appends with a newline.</span><span data-lang="zh"><strong>直接拖放</strong>到另一条文本上，以换行符连接。</span></li>
+            <li><span data-lang="en"><strong>Hold <kbd>⇧</kbd></strong> to trim outer whitespace/newlines and join inline.</span><span data-lang="zh"><strong>按住 <kbd>⇧</kbd></strong> 去除两端空白与换行后无缝拼接。</span></li>
+            <li><span data-lang="en">Click <strong>Undo Merge</strong> on the banner if you change your mind.</span><span data-lang="zh">合并后可通过顶部提示条一键<strong>撤销合并</strong>。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy, Collections & Backup -->
+    <section id="privacy">
+      <div class="section-head">
+        <h2>
+          <span data-lang="en">Collections, Backup &amp; Permissions</span>
+          <span data-lang="zh">集合、备份与系统权限</span>
+        </h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag tag-orange"><span data-lang="en">Organization</span><span data-lang="zh">整理与备份</span></span>
+          <h3><span data-lang="en">Collections &amp; History</span><span data-lang="zh">集合与历史记录</span></h3>
+          <ul class="bullet-list">
+            <li><span data-lang="en"><strong>Collections:</strong> Create color-coded Clip Groups and reusable Saved Paste Queues in <em>Settings → Collections</em>.</span><span data-lang="zh"><strong>集合：</strong>在<em>设置 → 集合</em>中管理彩色分组与可复用的已保存队列。</span></li>
+            <li><span data-lang="en"><strong>Retention &amp; Preservation:</strong> Set History limits while protecting Favorites, Groups, and Queues from pruning.</span><span data-lang="zh"><strong>保留策略：</strong>自定义历史保留上限，同时可勾选保护收藏、分组与队列不被清理。</span></li>
+            <li><span data-lang="en"><strong>JSON Export &amp; Import:</strong> Back up or transfer your library cleanly in <em>Settings → History</em>.</span><span data-lang="zh"><strong>JSON 导出与导入：</strong>在<em>设置 → 历史记录</em>随时备份或迁移数据。</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-blue"><span data-lang="en">Local-First Privacy</span><span data-lang="zh">本地隐私</span></span>
+          <h3><span data-lang="en">Independent macOS Permissions</span><span data-lang="zh">按需独立的系统权限</span></h3>
+          <ul class="bullet-list">
+            <li><span data-lang="en"><strong>Accessibility:</strong> Needed only for automatic paste injection—browsing, searching, previewing, pinning, and Copy all work without it.</span><span data-lang="zh"><strong>辅助功能：</strong>仅用于自动注入粘贴；未授权时浏览、搜索、预览、悬浮便签与拷贝均正常可用。</span></li>
+            <li><span data-lang="en"><strong>Screen Recording:</strong> Used only for built-in screenshot capture (<kbd>⌃</kbd><kbd>⌘</kbd><kbd>A</kbd>).</span><span data-lang="zh"><strong>录屏权限：</strong>仅用于内置截图捕获（<kbd>⌃</kbd><kbd>⌘</kbd><kbd>A</kbd>）。</span></li>
+            <li><span data-lang="en"><strong>App Exclusions:</strong> Exclude password managers or sensitive apps in <em>Settings → Privacy</em>. Granting a permission never auto-pastes.</span><span data-lang="zh"><strong>应用排除：</strong>在<em>设置 → 隐私</em>排除密码管理器等敏感应用；授权后绝不会意外自动粘贴。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>
+      <span data-lang="en">Clipwall for macOS · Open <strong>Settings → Help</strong> in-app for live bindings.</span>
+      <span data-lang="zh">Clipwall for macOS · 在应用内打开<strong>「设置 → 帮助」</strong>查看实时快捷键。</span>
+    </span>
+    <span>
+      <span data-lang="en">Local-first · No telemetry</span>
+      <span data-lang="zh">本地优先 · 无遥测</span>
+    </span>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const langBtn = document.getElementById("langBtn");
+      const themeBtn = document.getElementById("themeBtn");
+
+      const setLang = (lang) => {
+        const isZh = lang.toLowerCase().startsWith("zh");
+        root.lang = isZh ? "zh-Hans" : "en";
+        document.title = isZh ? "Clipwall — 使用指南" : "Clipwall — User Guide";
+        langBtn.textContent = isZh ? "English" : "中文";
+        try { localStorage.setItem("clipwall-guide-lang", root.lang); } catch {}
+      };
+
+      const savedLang = (() => { try { return localStorage.getItem("clipwall-guide-lang"); } catch { return null; } })();
+      setLang(savedLang || navigator.language || "en");
+
+      langBtn.addEventListener("click", () => {
+        setLang(root.lang === "zh-Hans" ? "en" : "zh-Hans");
+      });
+
+      const savedTheme = (() => { try { return localStorage.getItem("clipwall-guide-theme"); } catch { return null; } })();
+      if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+
+      themeBtn.addEventListener("click", () => {
+        const darkNow = root.dataset.theme
+          ? root.dataset.theme === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = darkNow ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("clipwall-guide-theme", next); } catch {}
+      });
+    })();
+  </script>
+</body>
+</html>
