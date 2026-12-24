@@ -960,20 +960,35 @@
       const langBtn = document.getElementById("langBtn");
       const themeBtn = document.getElementById("themeBtn");
 
-      const setLang = (lang) => {
-        const isZh = lang.toLowerCase().startsWith("zh");
-        root.lang = isZh ? "zh-Hans" : "en";
-        document.title = isZh ? "Clipwall — 使用指南" : "Clipwall — User Guide";
-        langBtn.textContent = isZh ? "English" : "中文";
-        try { localStorage.setItem("clipwall-guide-lang", root.lang); } catch {}
+      const SUPPORTED = [
+        { code: "en", title: "Clipwall — User Guide", nextLabel: "中文" },
+        { code: "zh-Hans", title: "Clipwall — 使用指南", nextLabel: "English" }
+      ];
+
+      const resolveLang = (raw) => {
+        if (!raw) return SUPPORTED[0];
+        const tag = raw.trim().replace(/_/g, "-").toLowerCase();
+        const exact = SUPPORTED.find((l) => l.code.toLowerCase() === tag);
+        if (exact) return exact;
+        const base = tag.split("-")[0];
+        return SUPPORTED.find((l) => l.code.toLowerCase().split("-")[0] === base) || SUPPORTED[0];
+      };
+
+      const setLang = (raw) => {
+        const matched = resolveLang(raw);
+        root.lang = matched.code;
+        document.title = matched.title;
+        langBtn.textContent = matched.nextLabel;
+        try { localStorage.setItem("clipwall-guide-lang", matched.code); } catch {}
       };
 
       const urlLang = new URLSearchParams(location.search).get("lang");
       const savedLang = (() => { try { return localStorage.getItem("clipwall-guide-lang"); } catch { return null; } })();
-      setLang(urlLang || savedLang || navigator.language || "en");
+      setLang(urlLang || savedLang || navigator.language);
 
       langBtn.addEventListener("click", () => {
-        setLang(root.lang === "zh-Hans" ? "en" : "zh-Hans");
+        const idx = SUPPORTED.findIndex((l) => l.code === root.lang);
+        setLang(SUPPORTED[(idx + 1) % SUPPORTED.length].code);
       });
 
       const savedTheme = (() => { try { return localStorage.getItem("clipwall-guide-theme"); } catch { return null; } })();
