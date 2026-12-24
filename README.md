@@ -13,6 +13,10 @@ Get the latest build from [Releases](https://github.com/li0near/clipwall-release
   xattr -dr com.apple.quarantine /Applications/Clipwall.app
   ```
 
+## User Guide
+
+Read the interactive [Clipwall User Guide](https://li0near.github.io/clipwall-releases/) (English / 简体中文) for keyboard shortcuts, search filters, Paste Queue, floating pins, and drag actions.
+
 ## Report an Issue
 
 Found a bug or have feedback? [Open an issue](https://github.com/li0near/clipwall-releases/issues/new/choose) and include your Clipwall version and macOS version.
